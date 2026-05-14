@@ -1,17 +1,22 @@
-NASM ?= nasm
-NASMFLAGS ?= -f elf64 -g -F dwarf -I.
-LD ?= ld
-LDFLAGS ?= -nostdlib -static --no-dynamic-linker -z noexecstack
-TARGET := coolify-backup-asm
-SRCS := $(wildcard src/*.asm)
+# coolify-backup-asm Makefile
+# Builds backup daemon with pipeline modules
+
+NASM = nasm
+NASMFLAGS = -f elf64 -g -F dwarf -I.
+LD = ld
+LDFLAGS = -nostdlib -static --no-dynamic-linker -z noexecstack
+TARGET = coolify-backup-asm
+SIZE_LIMIT = 65536
+
+# Source files
+SRCS := $(wildcard src/*.asm) $(wildcard pipeline/*.asm)
 OBJS := $(SRCS:.asm=.o)
-SIZE_LIMIT := 65536
 
 $(TARGET): $(OBJS)
 	$(LD) $(LDFLAGS) -o $@ $^
 	@size=$$(stat -c%s $@); \
 	if [ $$size -gt $(SIZE_LIMIT) ]; then \
-		echo "ERROR: Binary size $$size exceeds 64KB limit ($(SIZE_LIMIT) bytes)"; \
+		echo "ERROR: $$size exceeds 64KB limit ($(SIZE_LIMIT) bytes)"; \
 		rm -f $@; \
 		exit 1; \
 	fi; \
@@ -29,4 +34,4 @@ objdump: $(TARGET)
 clean:
 	rm -f $(OBJS) $(TARGET)
 
-.PHONY: test clean objdump
+.PHONY: test objdump clean
